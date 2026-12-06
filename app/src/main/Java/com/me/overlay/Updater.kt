@@ -14,7 +14,7 @@ import java.net.URL
 
 // GitHub Releases se auto-update: naya release aate hi app me "Update" card aata hai.
 object Updater {
-    const val REPO = "YOUR_USER/YOUR_REPO"   // <-- yahan apna GitHub username/repo likho (jaise ali/assistant)
+    const val REPO = "Hasnain"   // <-- yahan apna GitHub username/repo likho (jaise ali/assistant)
     private fun cur(c: Context): Long { val i = c.packageManager.getPackageInfo(c.packageName, 0); return if (Build.VERSION.SDK_INT >= 28) i.longVersionCode else i.versionCode.toLong() }
     fun check(c: Context): JSONObject? = try {
         if (REPO.startsWith("YOUR_")) null else {
