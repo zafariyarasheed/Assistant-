@@ -1,0 +1,7 @@
+1. GitHub par naya PUBLIC repo banao (update check bina login ke chalta hai). Is folder ki saari files upload karo (.github folder ke saath).
+2. SECRETS-keystore.txt wale 2 secrets (KS_PASS, KEYSTORE_B64) repo ke Settings > Secrets > Actions me daalo.
+3. app/src/main/java/com/me/overlay/Updater.kt me REPO = "YOUR_USER/YOUR_REPO" ko apne username/repo se badlo.
+4. Actions tab me "Build and Release APK" chalao (ya koi bhi change push karo). Release me app-release.apk aayegi; use phone me install karo.
+5. Aage se: code badlo aur push karo -> naya release -> app kholte hi "Update" card aata hai -> tap karke install.
+Note: pehle debug APK install tha to ek baar use uninstall karna padega (signature badal gayi).
+Gemini key: app ki Settings me paste karo, code me mat daalo.
