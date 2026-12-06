@@ -1,0 +1,27 @@
+name: Build and Release APK
+on: { push: { branches: [main] }, workflow_dispatch: {} }
+permissions: { contents: write }
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: gradle/actions/setup-gradle@v3
+        with: { gradle-version: "8.7" }
+      - name: Keystore
+        run: echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/ks.p12"
+        env: { KS_B64: "${{ secrets.KEYSTORE_B64 }}" }
+      - name: Build release APK
+        run: gradle assembleRelease -PverCode=${{ github.run_number }} --no-daemon
+        env:
+          KS_FILE: ${{ runner.temp }}/ks.p12
+          KS_PASS: ${{ secrets.KS_PASS }}
+          KS_ALIAS: assistant
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ github.run_number }}
+          name: Assistant v${{ github.run_number }}
+          make_latest: true
+          files: app/build/outputs/apk/release/app-release.apk
