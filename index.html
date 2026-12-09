@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Assistant</title><style>
+:root{--bg:#0b0d1a;--c:#151833;--c2:#1f2349;--fg:#eef0ff;--m:#9aa0c8;--a:#7c8cff;--a2:#27e1d0;--ok:#35d07f;--bad:#ff6b6b}
+@media(prefers-color-scheme:light){:root{--bg:#f3f4fb;--c:#fff;--c2:#eceefb;--fg:#161a3a;--m:#5d638f}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:radial-gradient(900px 420px at 50% -8%,#3a41a055,transparent),var(--bg);color:var(--fg);font:15px/1.45 system-ui,sans-serif;padding:20px 16px 48px;min-height:100vh}
+h1{font-size:24px;margin:4px 0 2px;user-select:none}.sub{color:var(--m);font-size:13px}
+.card{background:var(--c);border-radius:18px;padding:14px 16px;margin:14px 0;box-shadow:0 2px 14px #0003}
+.card h3,.sheet h3{margin:0 0 8px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--m)}
+.row{display:flex;align-items:center;gap:12px;padding:10px 0}.row+.row{border-top:1px solid #8f94b822}
+.row .t{flex:1}.row b{display:block;font-size:15px}.row small{color:var(--m);font-size:12px}
+.sw{position:relative;width:50px;height:30px;flex:none}.sw input{opacity:0;width:100%;height:100%;margin:0;position:absolute;z-index:2}
+.sw i{position:absolute;inset:0;background:#8f94b855;border-radius:15px;transition:.2s}.sw i:after{content:"";position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:.2s}
+.sw input:checked+i{background:var(--ok)}.sw input:checked+i:after{transform:translateX(20px)}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--bad);flex:none}.dot.ok{background:var(--ok)}
+button.b{border:0;border-radius:12px;padding:9px 14px;background:var(--a);color:#fff;font:inherit;font-weight:600;margin:3px 3px 3px 0}
+button.b.g{background:var(--c2);color:var(--fg)}
+input[type=text],input[type=password],input[type=number],select,textarea{width:100%;border:1px solid #8f94b844;background:var(--c2);color:var(--fg);border-radius:12px;padding:10px;font:inherit;margin:4px 0 10px}
+textarea{min-height:76px;resize:vertical}label{font-size:12px;color:var(--m)}
+@keyframes pl{70%{box-shadow:0 0 0 22px #7c8cff00}100%{box-shadow:0 0 0 0 #7c8cff00}}
+#toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#000d;color:#fff;padding:10px 16px;border-radius:14px;font-size:13px;opacity:0;transition:.3s;pointer-events:none;max-width:88%;z-index:99;text-align:center}
+#gate{position:fixed;inset:0;z-index:50;background:var(--bg);display:none;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center}
+#gate .sub{max-width:360px}
+.id{font:700 22px/1.2 ui-monospace,monospace;letter-spacing:.08em;background:var(--c2);padding:12px 16px;border-radius:14px;margin:12px 0;word-break:break-all;user-select:all}
+#adm{position:fixed;inset:0;z-index:60;background:#000a;display:none;align-items:flex-end}
+#adm .sheet{background:var(--c);width:100%;max-height:92vh;overflow:auto;border-radius:22px 22px 0 0;padding:18px 16px 28px}
+
+#log{padding:6px 0 140px}.m{max-width:88%;padding:10px 13px;border-radius:16px;margin:8px 0;white-space:pre-wrap;word-break:break-word}
+.m.u{margin-left:auto;background:var(--a);color:#fff;border-bottom-right-radius:4px}.m.a{background:var(--c);border-bottom-left-radius:4px}
+.m a{display:inline-block;margin-top:6px;background:var(--c2);color:var(--fg);padding:7px 13px;border-radius:12px;text-decoration:none;font-weight:600}
+#bar{position:fixed;left:0;right:0;bottom:0;padding:10px 12px max(10px,env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 28%);display:flex;gap:8px;z-index:5}
+#bar input{margin:0;flex:1}#bar button{width:46px;height:46px;border-radius:50%;border:0;font-size:20px;background:var(--a);color:#fff;flex:none}
+#bar button.on{background:var(--bad);animation:pl 1.6s infinite}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.chip{background:var(--c2);border-radius:20px;padding:6px 12px;font-size:12px;color:var(--m);cursor:pointer}
+#set{display:none}
+</style></head><body>
+<div style="display:flex;justify-content:space-between;align-items:center"><div><h1 id="title">Assistant</h1><div class="sub" id="sub">Likho ya 🎤 dabao</div></div><button class="b g" onclick="$('set').style.display=$('set').style.display==='block'?'none':'block'">⚙</button></div>
+<div class="card" id="set"><h3>Settings</h3>
+<label>Aapka naam</label><input type="text" id="nm" oninput="sv()">
+<div class="row"><div class="t"><b>Bol kar jawab</b><small>Assistant awaaz me bolega</small></div><label class="sw"><input type="checkbox" id="vc" onchange="sv()"><i></i></label></div>
+<div class="row"><div class="t"><b>Free AI se baat-cheet</b><small>Aapke sawal Pollinations (free service) ko jate hain</small></div><label class="sw"><input type="checkbox" id="ai" onchange="sv()"><i></i></label></div>
+<label>Gemini API key (optional, behtar jawab ke liye)</label><input type="password" id="gk" placeholder="AIza..." oninput="sv()" autocomplete="off">
+<label>Gemini model (khali chhodo to default)</label><input type="text" id="gm" placeholder="gemini-flash-latest" oninput="sv()">
+<label>Bhasha</label><select id="lg" onchange="sv()"><option value="hi-IN">Hindi / Hinglish</option><option value="en-IN">English (India)</option><option value="en-US">English (US)</option></select>
+<button class="b g" onclick="clr()">Chat saaf karo</button></div>
+<div class="chips" id="ch"></div><div id="log"></div>
+<div id="bar"><button id="mic" onclick="conv()" aria-label="Baat karo">🎤</button><input type="text" id="in" placeholder="Kuch bhi bolo ya likho…" onkeydown="if(event.key==='Enter')send()"><button onclick="send()" aria-label="Bhejo">➤</button></div>
+
+<div id="gate"><div style="font-size:44px">🔒</div><h2 id="gh" style="margin:6px 0;user-select:none">Approval chahiye</h2>
+<div class="sub" id="gmsg"></div><div class="id" id="gid"></div>
+<div><button class="b g" onclick="G.copyId()">Copy ID</button><button class="b" onclick="G.shareId()">Admin ko bhejo</button></div>
+<input type="text" id="gcode" placeholder="Admin ka diya code yahan daalo" style="max-width:420px;margin-top:18px">
+<button class="b" onclick="G.activate()">Activate</button></div>
+<div id="adm"><div class="sheet" id="admbox"></div></div><div id="toast"></div>
+<script>
+const CFG={PUB:"MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEpav+w1ZOapchWW5wQ52JmmGadrNT9We2Uvi3CVnKI1JZm0IpgBlmI3s5mORgQ+g2nh0NUjd4/630fcrPtnYBkw==",WA:"",REVOKE:""}; // WA: admin ka WhatsApp number (919xxxxxxxxx), REVOKE: revoked.json ka raw link (optional)
+const $=i=>document.getElementById(i),NA=window.Native;
+function toast(t){const e=$('toast');e.textContent=t;e.style.opacity=1;clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.opacity=0,2600)}
+const G={
+ id(){if(NA&&NA.deviceId)return NA.deviceId();let d=localStorage.getItem('did');if(!d){d=[...crypto.getRandomValues(new Uint8Array(5))].map(x=>x.toString(16).padStart(2,'0')).join('').toUpperCase();localStorage.setItem('did',d)}return d},
+ fid(){return this.id().replace(/(.{4})(.{4})(.*)/,'$1-$2-$3')},
+ b64u(b){return btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')},
+ unb(s){s=s.replace(/-/g,'+').replace(/_/g,'/');s+='='.repeat((4-s.length%4)%4);return Uint8Array.from(atob(s),c=>c.charCodeAt(0))},
+ async verify(code,id){try{const[e,s]=code.trim().split('.');const exp=+e;if(!(exp>=0)||!s)return 0;if(exp>0&&exp<Math.floor(Date.now()/864e5))return -1;
+  const k=await crypto.subtle.importKey('spki',Uint8Array.from(atob(CFG.PUB),c=>c.charCodeAt(0)),{name:'ECDSA',namedCurve:'P-256'},false,['verify']);
+  return await crypto.subtle.verify({name:'ECDSA',hash:'SHA-256'},k,G.unb(s),new TextEncoder().encode(id+'|'+exp))?1:0}catch(e){return 0}},
+ async revoked(){if(!CFG.REVOKE)return false;try{const l=await(await fetch(CFG.REVOKE,{cache:'no-store'})).json();localStorage.setItem('revl',JSON.stringify(l));return l.includes(G.id())}catch(e){try{return JSON.parse(localStorage.getItem('revl')||'[]').includes(G.id())}catch(x){return false}}},
+ async status(){let s;
+  if(NA&&NA.valid)s=NA.valid()?'ok':(NA.getCode()?'bad':'none');
+  else{const c=localStorage.getItem('act')||'';if(!c)s='none';else{const v=await G.verify(c,G.id());s=v===1?'ok':v===-1?'expired':'bad'}}
+  if(s==='ok'){const r=await G.revoked();if(NA&&NA.setBlocked)NA.setBlocked(r);if(r)s='revoked'}
+  return s},
+ async check(){const s=await G.status(),g=$('gate');
+  if(s==='ok'){g.style.display='none';window.__ok=1;window.onApproved&&window.onApproved();return}
+  window.__ok=0;g.style.display='flex';$('gid').textContent=G.fid();
+  $('gmsg').textContent={none:'Ye assistant sirf admin ki ijazat se chalta hai. Neeche ka ID admin ko bhejo, wo aapko code dega.',bad:'Code sahi nahi hai. Admin se naya code lo.',expired:'Aapka access expire ho gaya. Admin se naya code lo.',revoked:'Admin ne aapka access band kar diya hai.'}[s]},
+ copyId(){const t=G.id();(NA&&NA.copy?Promise.resolve(NA.copy(t)):navigator.clipboard.writeText(t)).then(()=>toast('ID copy ho gaya'),()=>toast(t))},
+ shareId(){const t='Assistant access chahiye. Mera device ID: '+G.id();if(NA&&NA.share)NA.share(t);else window.open('https://wa.me/'+CFG.WA+'?text='+encodeURIComponent(t),'_blank')},
+ async activate(){const c=$('gcode').value.trim();let r;
+  if(NA&&NA.activate)r=NA.activate(c);else{const v=await G.verify(c,G.id());r=v===1?'ok':v===-1?'exp':'bad';if(v===1)localStorage.setItem('act',c)}
+  if(r==='ok'){toast('Activate ho gaya ✅');G.check()}else toast(r==='exp'?'Code expire ho gaya':'Code galat hai')}
+};
+const Adm={k:null,jwk:null,
+ log(){try{return JSON.parse(localStorage.getItem('admlog')||'[]')}catch(e){return[]}},
+ add(x){const l=Adm.log();l.push(x);localStorage.setItem('admlog',JSON.stringify(l.slice(-100)))},
+ async dk(pw,salt){const m=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:200000,hash:'SHA-256'},m,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])},
+ async enc(pw,jwk){const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},await Adm.dk(pw,salt),new TextEncoder().encode(JSON.stringify(jwk)));return JSON.stringify({s:G.b64u(salt),i:G.b64u(iv),c:G.b64u(ct)})},
+ async open(pw){const o=JSON.parse(localStorage.getItem('admkey'));const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:G.unb(o.i)},await Adm.dk(pw,G.unb(o.s)),G.unb(o.c));Adm.jwk=JSON.parse(new TextDecoder().decode(pt));Adm.k=await crypto.subtle.importKey('jwk',Adm.jwk,{name:'ECDSA',namedCurve:'P-256'},false,['sign'])},
+ async issue(id,days){id=id.replace(/[^0-9a-f]/gi,'').toUpperCase();if(id.length!==10)throw new Error('Device ID 10 akshar ka hona chahiye');const exp=days>0?Math.floor(Date.now()/864e5)+days:0;const sig=await crypto.subtle.sign({name:'ECDSA',hash:'SHA-256'},Adm.k,new TextEncoder().encode(id+'|'+exp));return{id,exp,code:exp+'.'+G.b64u(sig)}}
+};
+function admShow(){$('adm').style.display='flex';renderAdm()}
+function admHide(){$('adm').style.display='none'}
+function renderAdm(){const has=!!localStorage.getItem('admkey');
+ let h='<div style="display:flex;justify-content:space-between;align-items:center"><h3 style="margin:0">Admin</h3><button class="b g" onclick="admHide()">Band</button></div>';
+ if(!has)h+='<p class="sub">Pehli baar: ADMIN-KEY.json ka poora text paste karo aur apna naya password set karo.</p><textarea id="ak" placeholder="Admin key"></textarea><input type="password" id="ap" placeholder="Naya password (8+ akshar)"><button class="b" onclick="A.imp()">Save</button>';
+ else if(!Adm.k)h+='<p class="sub">Password daalo</p><input type="password" id="ap" placeholder="Password"><button class="b" onclick="A.unl()">Kholo</button>';
+ else{const L=Adm.log().slice(-15).reverse();
+  h+='<p class="sub">Kisi ne ID bheji? Yahan paste karo.</p><input type="text" id="aid" placeholder="Device ID (jaise A1B2-C3D4-E5)"><select id="ad"><option value="7">7 din</option><option value="30" selected>30 din</option><option value="90">90 din</option><option value="365">1 saal</option><option value="0">Hamesha</option></select><div><button class="b" style="background:var(--ok)" onclick="A.acc()">✅ Accept</button><button class="b" style="background:var(--bad)" onclick="A.rej()">❌ Reject</button><button class="b g" onclick="A.me()">Meri device</button></div><div id="aout"></div><h3 style="margin-top:16px">History</h3>'
+  +(L.map(x=>'<div class="row"><div class="t"><b>'+x.id+'</b><small>'+x.act+' • '+new Date(x.t).toLocaleDateString()+(x.act==='accept'?(x.d?' • '+x.d+' din':' • hamesha'):'')+'</small></div>'+(x.act==='accept'?'<button class="b g" onclick="A.rev(\''+x.id+'\')">Revoke</button>':'')+'</div>').join('')||'<small>Abhi kuch nahi</small>')
+  +'<h3 style="margin-top:16px">Revoked list (revoked.json)</h3><textarea readonly onclick="this.select()">'+(localStorage.getItem('admrev')||'[]')+'</textarea><small>Ye text GitHub par revoked.json me paste karo (REVOKE link config me ho to).</small><h3 style="margin-top:16px">Password</h3><input type="password" id="anp" placeholder="Naya password (8+ akshar)"><div><button class="b g" onclick="A.chpw()">Password badlo</button><button class="b g" onclick="A.lock()">Lock</button></div>'}
+ $('admbox').innerHTML=h}
+const A={
+ async imp(){try{const j=JSON.parse($('ak').value),pw=$('ap').value;if(pw.length<8)return toast('Password chhota hai');if(!j.d)throw 0;localStorage.setItem('admkey',await Adm.enc(pw,j));await Adm.open(pw);renderAdm();if(!window.__ok)A.me(1)}catch(e){toast('Key ya password galat')}},
+ async unl(){try{await Adm.open($('ap').value);renderAdm();if(!window.__ok)A.me(1)}catch(e){toast('Password galat')}},
+ lock(){Adm.k=Adm.jwk=null;renderAdm()},
+ async chpw(){const p=$('anp').value;if(p.length<8)return toast('Password chhota hai');localStorage.setItem('admkey',await Adm.enc(p,Adm.jwk));toast('Password badal gaya')},
+ cp(t){(NA&&NA.copy?Promise.resolve(NA.copy(t)):navigator.clipboard.writeText(t)).then(()=>toast('Copy ho gaya'),()=>toast(t))},
+ sh(t){if(NA&&NA.share)NA.share(t);else window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank')},
+ show(r){$('aout').innerHTML='<div class="id">'+r.code+'</div><button class="b" onclick="A.cp(\''+r.code+'\')">Copy code</button><button class="b g" onclick="A.sh(\'Assistant activation code: '+r.code+'\')">Bhejo</button>'},
+ async acc(){try{const d=+$('ad').value,r=await Adm.issue($('aid').value,d);Adm.add({id:r.id,act:'accept',t:Date.now(),d});let rv=JSON.parse(localStorage.getItem('admrev')||'[]').filter(x=>x!==r.id);localStorage.setItem('admrev',JSON.stringify(rv));A.show(r)}catch(e){toast(e.message||'Error')}},
+ rej(){const id=$('aid').value.replace(/[^0-9a-f]/gi,'').toUpperCase();if(id.length!==10)return toast('ID galat hai');Adm.add({id,act:'reject',t:Date.now()});toast('Reject kiya, code nahi diya');renderAdm()},
+ async me(q){try{const r=await Adm.issue(G.id(),0);let ok;if(NA&&NA.activate)ok=NA.activate(r.code)==='ok';else{localStorage.setItem('act',r.code);ok=true}if(ok){toast('Ye device activate ho gayi');if(!q)admHide();G.check()}}catch(e){toast('Error')}},
+ rev(id){const l=JSON.parse(localStorage.getItem('admrev')||'[]');if(!l.includes(id))l.push(id);localStorage.setItem('admrev',JSON.stringify(l));Adm.add({id,act:'revoke',t:Date.now()});renderAdm()}
+};
+(function(){let n=0,t;const f=()=>{n++;clearTimeout(t);t=setTimeout(()=>n=0,3000);if(n>=7){n=0;admShow()}};$('title').onclick=f;$('gh').onclick=f})();
+
+let st={};try{st=JSON.parse(localStorage.getItem('as')||'{}')}catch(e){}
+st={name:'Dost',vc:true,ai:true,lg:'hi-IN',gk:'',gm:'',...st};
+function sv(){st.name=$('nm').value.trim()||'Dost';st.vc=$('vc').checked;st.ai=$('ai').checked;st.lg=$('lg').value;st.gk=$('gk').value.trim();st.gm=$('gm').value.trim();localStorage.setItem('as',JSON.stringify(st))}
+$('nm').value=st.name;$('vc').checked=st.vc;$('ai').checked=st.ai;$('lg').value=st.lg;$('gk').value=st.gk;$('gm').value=st.gm;
+const J=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}},S=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
+let hist=[],convOn=false,rec=null;
+function add(r,t,link){const d=document.createElement('div');d.className='m '+r;d.textContent=t;if(link){d.append(document.createElement('br'));const a=document.createElement('a');a.textContent=link[0];a.href=link[1];a.target='_blank';a.rel='noopener';d.append(a)}$('log').append(d);scrollTo(0,document.body.scrollHeight)}
+function clr(){$('log').innerHTML='';hist=[]}
+function speak(t){return new Promise(res=>{if(!st.vc||!window.speechSynthesis)return res();try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.slice(0,400));u.lang=st.lg;u.onend=u.onerror=res;speechSynthesis.speak(u);setTimeout(res,15000)}catch(e){res()}})}
+const APPS={youtube:'com.google.android.youtube',whatsapp:'com.whatsapp',instagram:'com.instagram.android',chrome:'com.android.chrome',facebook:'com.facebook.katana',telegram:'org.telegram.messenger',spotify:'com.spotify.music',gmail:'com.google.android.gm',maps:'com.google.android.apps.maps',photos:'com.google.android.apps.photos'};
+const intent=(a,x)=>'intent:#Intent;action='+a+';'+x+'end';
+const J2=async u=>(await fetch(u)).json();
+const R=[ // [regex, async fn(match)=>string | {t,link:[label,url]}]
+ [/^(?:help|madad|kya kar sakte)/,()=>'Mai ye kar sakta hu:\n• time, date, calc 12*5\n• weather <shehar>, wiki <topic>, convert 100 usd to inr\n• alarm 7:30, timer 5 minute, remind me in 10 min <kaam>\n• call/sms/whatsapp <number> <text>, open youtube\n• search/youtube/maps/news/translate/play <kuch>\n• note <baat>, my notes, forget <baat>, add task <kaam>, my tasks, done task <kaam>\n• battery, my location, joke\nBaaki sab baatein free AI se karta hu.'],
+ [/^(?:time|date|samay|tarikh|kitne baje|aaj kya)/,()=>new Date().toLocaleString('hi-IN',{dateStyle:'full',timeStyle:'short'})],
+ [/^(?:calc|calculate|hisab)\s+(.+)|^([\d\s+\-*/().%^]{3,})$/,m=>{const e=(m[1]||m[2]).replace(/\^/g,'**');if(!/^[0-9+\-*/().%\s]+$/.test(e))return 'Sirf numbers aur + - * / % ( ) chalega';try{return '= '+Function('"use strict";return ('+e+')')()}catch(x){return 'Calculation samajh nahi aaya'}}],
+ [/(?:weather|mausam)\s*(?:in|ka|of)?\s*(.*)/,async m=>{let la,lo,nm=m[1].trim();if(nm){const g=await J2('https://geocoding-api.open-meteo.com/v1/search?count=1&name='+encodeURIComponent(nm));const c=g.results&&g.results[0];if(!c)return 'Shehar nahi mila';la=c.latitude;lo=c.longitude;nm=c.name}else{const p=await new Promise((ok,no)=>navigator.geolocation.getCurrentPosition(ok,no));la=p.coords.latitude;lo=p.coords.longitude;nm='Aapke yahan'}
+  const w=await J2(`https://api.open-meteo.com/v1/forecast?latitude=${la}&longitude=${lo}&current=temperature_2m,relative_humidity_2m,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=1`);const n=w.current,d=w.daily;return `${nm}: ${n.temperature_2m}°C, nami ${n.relative_humidity_2m}%, hawa ${n.wind_speed_10m} km/h. Aaj ${d.temperature_2m_min[0]} se ${d.temperature_2m_max[0]}°C, barish ka chance ${d.precipitation_probability_max[0]}%`}],
+ [/^(?:wiki|who is|what is|kaun hai|kya hai)\s+(.+)/,async m=>{const l=st.lg.slice(0,2);const s=await J2(`https://${l}.wikipedia.org/w/api.php?action=query&list=search&format=json&origin=*&srlimit=1&srsearch=`+encodeURIComponent(m[1]));const h=s.query&&s.query.search[0];if(!h)return null;const r=await J2(`https://${l}.wikipedia.org/api/rest_v1/page/summary/`+encodeURIComponent(h.title));return h.title+': '+(r.extract||'').slice(0,500)}],
+ [/^convert\s+([\d.]+)\s*(\w{3})\s+(?:to|in)\s+(\w{3})/,async m=>{const f=m[2].toUpperCase(),t=m[3].toUpperCase();const r=await J2('https://open.er-api.com/v6/latest/'+f);const x=r.rates&&r.rates[t];return x?`${m[1]} ${f} = ${(m[1]*x).toFixed(2)} ${t}`:'Rate nahi mila'}],
+ [/alarm.*?(\d{1,2})(?:[:.](\d{2}))?\s*(am|pm|baje)?/,m=>{let h=+m[1];const mi=+(m[2]||0);if(m[3]==='pm'&&h<12)h+=12;if(m[3]==='am'&&h===12)h=0;return{t:`Alarm ${h}:${String(mi).padStart(2,'0')} ke liye neeche tap karo (sirf Android Chrome)`,link:['⏰ Alarm set karo',intent('android.intent.action.SET_ALARM',`i.android.intent.extra.alarm.HOUR=${h};i.android.intent.extra.alarm.MINUTES=${mi};B.android.intent.extra.alarm.SKIP_UI=true;`)]}}],
+ [/timer\s*(\d+)\s*(sec\w*|min\w*|ghant\w*|hour\w*)/,m=>{const n=+m[1],s=/^s/.test(m[2])?n:/^m/.test(m[2])?n*60:n*3600;setTimeout(()=>{beep();say2('Timer khatam ho gaya')},s*1000);return{t:`Timer shuru (is tab ko khula rakhna). Phone ke clock me chahiye to neeche tap karo.`,link:['⏱ Clock timer',intent('android.intent.action.SET_TIMER',`i.android.intent.extra.alarm.LENGTH=${s};B.android.intent.extra.alarm.SKIP_UI=true;`)]}}],
+ [/remind(?:er)?\s*(?:me)?\s*in\s*(\d+)\s*min\w*\s+(.+)/,async m=>{try{if(Notification.permission!=='granted')await Notification.requestPermission()}catch(e){}setTimeout(()=>{try{new Notification('Reminder',{body:m[2]})}catch(e){}beep();say2('Reminder: '+m[2])},m[1]*60000);return `Theek hai, ${m[1]} minute me yaad dilaunga (tab khula rakhna)`}],
+ [/^(?:call|phone|dial)\s+([\d+\s-]{6,})/,m=>({t:'Dialer kholne ke liye tap karo (web se seedha call nahi lagta, APK me lagta hai)',link:['📞 Call',  'tel:'+m[1].replace(/[^\d+]/g,'')]})],
+ [/^(?:sms|message)\s+([\d+]{6,})\s+(.+)/,m=>({t:'SMS draft taiyar hai',link:['💬 SMS kholo','sms:'+m[1]+'?body='+encodeURIComponent(m[2])]})],
+ [/^whatsapp\s+([\d+]{6,})\s+(.+)/,m=>({t:'WhatsApp message taiyar hai',link:['🟢 WhatsApp kholo','https://wa.me/'+m[1].replace(/\D/g,'')+'?text='+encodeURIComponent(m[2])]})],
+ [/^(?:open|kholo|launch)\s+(?:app\s+)?(.+)/,m=>{const n=m[1].trim().toLowerCase(),p=APPS[n];if(p)return{t:n+' kholne ke liye tap karo (Android Chrome)',link:['Open '+n,'intent://#Intent;package='+p+';end']};return{t:'Website kholne ke liye tap karo',link:['Open '+n,/^https?:/.test(n)?n:'https://'+n.replace(/\s+/g,'')+'.com']}}],
+ [/^(?:search|google)\s+(.+)/,m=>({t:'Google search',link:['🔎 '+m[1],'https://www.google.com/search?q='+encodeURIComponent(m[1])]})],
+ [/^youtube\s+(.+)/,m=>({t:'YouTube search',link:['▶ '+m[1],'https://www.youtube.com/results?search_query='+encodeURIComponent(m[1])]})],
+ [/^(?:maps|navigate|route)\s+(.+)/,m=>({t:'Map',link:['🗺 '+m[1],'https://www.google.com/maps/search/'+encodeURIComponent(m[1])]})],
+ [/^news\s+(.+)/,m=>({t:'Khabrein',link:['📰 '+m[1],'https://news.google.com/search?q='+encodeURIComponent(m[1])]})],
+ [/^translate\s+(.+)\s+to\s+(\w+)$/,m=>({t:'Translate',link:['🌐 Google Translate','https://translate.google.com/?sl=auto&tl='+m[2]+'&text='+encodeURIComponent(m[1])+'&op=translate']})],
+ [/^(?:play|spotify)\s+(.+)/,m=>({t:'Gaana',link:['🎵 '+m[1],'https://open.spotify.com/search/'+encodeURIComponent(m[1])]})],
+ [/^(?:note|yaad rakho|remember)\s+(.+)/,m=>{const l=J('notes',[]);l.push(m[1]);S('notes',l);return 'Yaad rakh liya ✅'}],
+ [/^(?:my notes|notes|kya yaad hai)$/,()=>{const l=J('notes',[]);return l.length?l.map((x,i)=>(i+1)+'. '+x).join('\n'):'Koi note nahi hai'}],
+ [/^(?:forget|bhool ja)\s+(.+)/,m=>{const l=J('notes',[]),k=l.filter(x=>!x.toLowerCase().includes(m[1].toLowerCase()));S('notes',k);return (l.length-k.length)+' note hata diya'}],
+ [/^add task\s+(.+)/,m=>{const l=J('tasks',[]);l.push({t:m[1],d:0});S('tasks',l);return 'Task jod diya ✅'}],
+ [/^(?:my tasks|tasks)$/,()=>{const l=J('tasks',[]);return l.length?l.map((x,i)=>(x.d?'✅ ':'⬜ ')+x.t).join('\n'):'Koi task nahi'}],
+ [/^done task\s+(.+)/,m=>{const l=J('tasks',[]),t=l.find(x=>!x.d&&x.t.toLowerCase().includes(m[1].toLowerCase()));if(!t)return 'Task nahi mila';t.d=1;S('tasks',l);return 'Ho gaya: '+t.t}],
+ [/^battery/,async()=>{if(!navigator.getBattery)return 'Is browser me battery info nahi hai';const b=await navigator.getBattery();return `Battery ${Math.round(b.level*100)}%${b.charging?' (charge ho rahi hai)':''}`}],
+ [/(?:my location|meri location)/,async()=>{const p=await new Promise((ok,no)=>navigator.geolocation.getCurrentPosition(ok,no));return{t:`Lat ${p.coords.latitude.toFixed(4)}, Lon ${p.coords.longitude.toFixed(4)}`,link:['📍 Map me dekho',`https://maps.google.com/?q=${p.coords.latitude},${p.coords.longitude}`]}}],
+ [/^(?:joke|chutkula)/,()=>['Teacher: tum late kyu aaye? Student: Sir, sign dekha tha "School ahead, go slow".','Doctor: aapko aaram chahiye. Patient: Doctor sahab, WiFi ka password bhi chahiye.','Pappu: bijli bill kam kaise karu? Dost: Bill mat padho, tension kam, bill barabar.'][Math.random()*3|0]],
+ [/^(?:clear|saaf karo)/,()=>{clr();return 'Chat saaf'}]
+];
+function beep(){try{const c=new AudioContext(),o=c.createOscillator();o.connect(c.destination);o.frequency.value=880;o.start();setTimeout(()=>{o.stop();c.close()},400)}catch(e){}}
+function say2(t){add('a',t);speak(t)}
+function local(t){const l=t.toLowerCase();
+ if(/^(hi|hello|hey|namaste|salam|assalam)/.test(l))return `Namaste ${st.name}! Kaise madad karu?`;
+ if(/kaise ho|how are you/.test(l))return 'Mai badhiya hu, aap batao!';
+ if(/thank|shukriya|dhanyavad/.test(l))return 'Koi baat nahi!';
+ if(/tum kaun|who are you|tumhara naam/.test(l))return 'Mai aapka apna assistant hu.';
+ if(/bye|alvida|khuda hafiz/.test(l))return 'Phir milte hain!';
+ return 'Abhi AI se jawab nahi mil raha. "help" likho, mai commands samjha dunga.'}
+function SYS(){return `Tum ek dost jaisa voice assistant ho. User ka naam ${st.name}. Normal baat ka jawab simple Hinglish me 2-3 chhote vaakya me do. Agar user phone ya app ka kaam maange (call, message, alarm, timer, app kholna, search, mausam, note, reminder, translate, maps), to sirf ek line me jawab do: CMD: <command>. Commands: call <number>, whatsapp <number> <message>, sms <number> <message>, alarm 7:30, timer 5 minute, remind me in 10 min <kaam>, open <app>, weather <shehar>, search <text>, youtube <text>, maps <jagah>, translate <text> to hi, note <baat>, add task <kaam>, convert 100 usd to inr, wiki <topic>.`}
+async function gemini(t){const m=st.gm||'gemini-flash-latest';const ctl=new AbortController();setTimeout(()=>ctl.abort(),20000);
+ const contents=[...hist.slice(-8).map(h=>({role:h.role==='assistant'?'model':'user',parts:[{text:h.content}]})),{role:'user',parts:[{text:t}]}];
+ const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(m)+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':st.gk},signal:ctl.signal,body:JSON.stringify({systemInstruction:{parts:[{text:SYS()}]},contents})});
+ if(r.status===404)throw new Error('Gemini model ka naam galat hai (settings me badlo)');if(r.status===400||r.status===403)throw new Error('Gemini API key galat ya band hai');if(!r.ok)throw new Error('Gemini abhi busy hai');
+ const j=await r.json(),c=j.candidates&&j.candidates[0],a=c&&c.content&&c.content.parts&&c.content.parts.map(p=>p.text||'').join('');if(!a)throw new Error('Gemini ne khali jawab diya');return a.trim()}
+async function chatAI(t){const sys=`Tum ek dost jaisa voice assistant ho. User ka naam ${st.name}. Jawab simple Hinglish me, sirf 2-3 chhote vaakya. Phone ke kaam (call, alarm, message) tum khud nahi kar sakte; user ko bolo ki wo "help" likhkar commands dekhe.`;
+ const ctl=new AbortController();setTimeout(()=>ctl.abort(),15000);
+ const r=await fetch('https://text.pollinations.ai/openai',{method:'POST',headers:{'Content-Type':'application/json'},signal:ctl.signal,body:JSON.stringify({model:'openai',messages:[{role:'system',content:sys},...hist.slice(-8),{role:'user',content:t}]})});
+ if(!r.ok)throw 0;const j=await r.json(),a=j.choices&&j.choices[0].message.content;if(!a)throw 0;return a.trim()}
+async function runRoutes(t){let out=null;
+ for(const[re,fn]of R){const m=t.toLowerCase().match(re);if(m){try{out=await fn(m)}catch(e){out='Ye kaam nahi ho paya: '+(e.message||'permission ya internet check karo')}if(out!==null)break}}
+ return out}
+async function respond(t){if(!window.__ok)return;let out=await runRoutes(t);
+ if(out===null){const free=async()=>{if(st.ai){try{return await chatAI(t)}catch(e){}}return local(t)};
+  if(st.gk){try{out=await gemini(t)}catch(e){toast(e.message||'Gemini error');out=await free()}}else out=await free()}
+ if(typeof out==='string'&&/^\s*CMD:/i.test(out)){const r2=await runRoutes(out.replace(/^\s*CMD:\s*/i,''));out=r2!==null?r2:'Ye kaam mujhse nahi hua'}
+ hist.push({role:'user',content:t},{role:'assistant',content:typeof out==='string'?out:out.t});
+ if(typeof out==='string')add('a',out);else add('a',out.t,out.link);
+ await speak(typeof out==='string'?out:out.t)}
+async function send(){const t=$('in').value.trim();if(!t)return;$('in').value='';add('u',t);await respond(t);if(convOn)listen()}
+function listen(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){toast('Is browser me voice input nahi hai (Chrome use karo)');convOn=false;$('mic').classList.remove('on');return}
+ rec=new SR();rec.lang=st.lg;rec.interimResults=false;rec.onresult=async e=>{const t=e.results[0][0].transcript;add('u',t);await respond(t);if(convOn)listen()};
+ rec.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){convOn=false;$('mic').classList.remove('on');toast('Mic ki permission do')}else if(convOn)setTimeout(listen,600)};
+ rec.onend=()=>{};try{rec.start()}catch(e){}}
+function conv(){convOn=!convOn;$('mic').classList.toggle('on',convOn);if(convOn){$('sub').textContent='Sun raha hu… bolo';listen()}else{try{rec&&rec.abort()}catch(e){}speechSynthesis&&speechSynthesis.cancel();$('sub').textContent='Likho ya 🎤 dabao'}}
+window.onApproved=()=>{if(!$('log').children.length){add('a',`Namaste ${st.name}! Mai taiyar hu. "help" likho ya 🎤 dabakar baat karo.`)}};
+$('ch').innerHTML=['help','weather delhi','alarm 7:30','joke','add task paani peena','convert 100 usd to inr'].map(x=>`<span class="chip" onclick="$('in').value='${x}';send()">${x}</span>`).join('');
+G.check();
+</script></body></html>
